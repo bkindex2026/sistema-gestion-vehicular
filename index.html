@@ -57,6 +57,7 @@
           <button onclick="cambiarPestaña('taller')" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 transition">🛠️ Taller</button>
           <button onclick="cambiarPestaña('operaciones')" class="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 transition">🚚 Operaciones</button>
           <button onclick="cambiarPestaña('checklist')" class="px-3 py-1.5 rounded bg-indigo-700 hover:bg-indigo-600 font-bold transition">📋 Checklist</button>
+          <button onclick="cambiarPestaña('relevo')" class="px-3 py-1.5 rounded bg-indigo-800 hover:bg-indigo-700 font-bold transition">🔄 Relevo</button>
           <button onclick="cambiarPestaña('usuarios')" class="seccion-usuarios px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 transition">👥 Usuarios</button>
           <button id="btn-nav-chofer" onclick="cambiarPestaña('chofer')" class="px-3 py-1.5 rounded bg-amber-600 hover:bg-amber-500 font-bold text-white transition">📱 Modo Chofer</button>
         </div>
@@ -711,6 +712,88 @@
         </div>
       </div>
 
+      <div id="modulo-relevo" class="hidden space-y-6">
+  <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-600 space-y-4">
+    <div class="flex justify-between items-center border-b pb-2">
+      <h2 class="text-lg font-bold text-slate-800">📋 Inspección Pre-operativa y Relevo de Conductor</h2>
+      <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-1 rounded">Control de Turnos</span>
+    </div>
+    
+    <form id="form-relevo" onsubmit="registrarRelevo(event)" class="space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Vehículo (*)</label>
+          <select id="rel-vehiculo" required class="select-vehiculos-dinamico w-full p-2.5 border rounded-lg text-sm">
+            <option value="">Cargando unidades...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Tipo de Unidad (*)</label>
+          <select id="rel-tipo-unidad" required class="w-full p-2.5 border rounded-lg text-sm">
+            <option value="Volquete">Volquete</option>
+            <option value="Combi/Coaster/Minibús">Combi / Coaster / Minibús</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Conductor Saliente (*)</label>
+          <input type="text" id="rel-saliente" required placeholder="Chofer entrega turno" class="w-full p-2.5 border rounded-lg text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Conductor Entrante (*)</label>
+          <input type="text" id="rel-entrante" required placeholder="Chofer recibe turno" class="w-full p-2.5 border rounded-lg text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Km / Horómetro (*)</label>
+          <input type="number" step="0.1" id="rel-km" required placeholder="0.0" class="w-full p-2.5 border rounded-lg text-sm">
+        </div>
+      </div>
+
+      <div class="bg-slate-50 p-4 rounded-lg border space-y-4">
+        <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Estado de Componentes por Sistema</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+          <div class="bg-white p-3 rounded border">
+            <span class="font-bold text-slate-800 block mb-2">1. Documentación Obligatoria</span>
+            <select id="chk-rel-doc" class="w-full p-1.5 border rounded"><option value="BUENO">✅ Conforme</option><option value="MALO">❌ Mal Estado</option><option value="N/A">N/A</option></select>
+          </div>
+          <div class="bg-white p-3 rounded border">
+            <span class="font-bold text-slate-800 block mb-2">2. Luces y Sistema Eléctrico</span>
+            <select id="chk-rel-luces" class="w-full p-1.5 border rounded"><option value="BUENO">✅ Conforme</option><option value="MALO">❌ Mal Estado</option><option value="N/A">N/A</option></select>
+          </div>
+          <div class="bg-white p-3 rounded border">
+            <span class="font-bold text-slate-800 block mb-2">3. Mecánica, Fluidos y Frenos</span>
+            <select id="chk-rel-mecanica" class="w-full p-1.5 border rounded"><option value="BUENO">✅ Conforme</option><option value="MALO">❌ Mal Estado</option><option value="N/A">N/A</option></select>
+          </div>
+          <div class="bg-white p-3 rounded border">
+            <span class="font-bold text-slate-800 block mb-2">4. Carrocería y Cabina</span>
+            <select id="chk-rel-carroceria" class="w-full p-1.5 border rounded"><option value="BUENO">✅ Conforme</option><option value="MALO">❌ Mal Estado</option><option value="N/A">N/A</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Observaciones Detalladas</label>
+          <textarea id="rel-observaciones" rows="3" placeholder="Describa fallas, abolladuras o desperfectos encontrados..." class="w-full p-2.5 border rounded-lg text-sm"></textarea>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Fotos de Evidencia (Máximo 4 imágenes)</label>
+          <input type="file" id="rel-fotos" accept="image/*" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700">
+          <div class="flex items-center gap-2 mt-2">
+            <input type="checkbox" id="rel-inhabilitada" class="w-4 h-4 text-red-600 rounded">
+            <label for="rel-inhabilitada" class="text-xs font-bold text-red-700 uppercase">⚠️ ¿Unidad INHABILITADA para operar? (Genera alerta a Taller)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" id="btn-submit-relevo" class="bg-indigo-700 hover:bg-indigo-800 text-white font-bold px-6 py-2.5 rounded-lg text-sm transition">
+          💾 Registrar Relevo de Conductor
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
       <!-- MÓDULO 6: USUARIOS -->
       <div id="modulo-usuarios" class="hidden space-y-6">
         <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
@@ -999,7 +1082,7 @@
 
     function cambiarPestaña(nombreModulo) {
       try {
-        const modulos = ["resumen", "vehiculos", "vencimientos", "llantas", "taller", "operaciones", "checklist", "usuarios", "chofer"];
+        const modulos = ["resumen", "vehiculos", "vencimientos", "llantas", "taller", "operaciones", "checklist", "usuarios", "chofer", "relevo"];
         modulos.forEach(m => {
           const el = document.getElementById(`modulo-${m}`);
           if (el) el.classList.add("hidden");
@@ -1018,6 +1101,8 @@
         } else if (nombreModulo === 'checklist') {
           cargarListaVehiculos();
           cargarListaChecklists();
+        } else if (nombreModulo === 'relevo') {
+          cargarListaVehiculos();
         } else if (nombreModulo === 'usuarios') {
           cargarListaUsuarios();
         } else if (nombreModulo === 'chofer') {
@@ -1029,7 +1114,52 @@
         console.error("Error al cambiar de pestaña:", err);
       }
     }
+    async function registrarRelevo(e) {
+  e.preventDefault();
+  const btn = document.getElementById("btn-submit-relevo");
+  btn.disabled = true;
+  btn.innerText = "Subiendo fotos y guardando relevo...";
 
+  const checklistObj = {
+    documentacion: document.getElementById("chk-rel-doc").value,
+    luces_electrico: document.getElementById("chk-rel-luces").value,
+    mecanica_fluidos: document.getElementById("chk-rel-mecanica").value,
+    carroceria_cabina: document.getElementById("chk-rel-carroceria").value
+  };
+
+  const formData = new FormData();
+  formData.append("vehiculo_id", parseInt(document.getElementById("rel-vehiculo").value));
+  formData.append("tipo_unidad", document.getElementById("rel-tipo-unidad").value);
+  formData.append("conductor_saliente_id", document.getElementById("rel-saliente").value.trim());
+  formData.append("conductor_entrante_id", document.getElementById("rel-entrante").value.trim());
+  formData.append("kilometraje_horometro", parseFloat(document.getElementById("rel-km").value) || 0.0);
+  formData.append("checklist_json", JSON.stringify(checklistObj));
+  formData.append("observaciones_detalladas", document.getElementById("rel-observaciones").value.trim());
+  formData.append("unidad_inhabilitada", document.getElementById("rel-inhabilitada").checked);
+
+  const fileInput = document.getElementById("rel-fotos");
+  if (fileInput.files.length > 0) {
+    for (let i = 0; i < Math.min(fileInput.files.length, 4); i++) {
+      formData.append("fotos", fileInput.files[i]);
+    }
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/relevos/`, { method: "POST", body: formData });
+    if (res.ok) {
+      alert("Relevo registrado correctamente.");
+      document.getElementById("form-relevo").reset();
+    } else {
+      const err = await res.json().catch(() => null);
+      alert("Error al registrar relevo: " + (err && err.detail ? err.detail : res.status));
+    }
+  } catch (err) {
+    alert("Error de red al guardar el relevo.");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "💾 Registrar Relevo de Conductor";
+  }
+}
     async function cargarListaVehiculos() {
       try {
         const res = await fetch(`${API_URL}/vehiculos/`);

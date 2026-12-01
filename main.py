@@ -137,6 +137,15 @@ class RepuestoCreateSchema(BaseModel):
     solicitante: str
     instalador: str
 
+class RelevoSchema(BaseModel):
+    vehiculo_id: int
+    conductor_saliente_id: str
+    conductor_entrante_id: str
+    kilometraje_horometro: float
+    tipo_unidad: str
+    checklist_json: str
+    observaciones_detalladas: Optional[str] = ""
+
 
 def subir_a_cloudinary(archivo: UploadFile, carpeta: str) -> str:
     try:
@@ -742,6 +751,73 @@ def listar_checklists_por_vehiculo(id_vehiculo: int, db: Session = Depends(get_d
         models.ChecklistVehicular.id_vehiculo == id_vehiculo
     ).order_by(models.ChecklistVehicular.id_checklist.desc()).all()
 
+@app.post("/relevos/")
+async def registrar_relevo(
+    vehiculo_id: int = Form(...),
+    conductor_saliente_id: str = Form(...),
+    conductor_entrante_id: str = Form(...),
+    kilometraje_horometro: float = Form(...),
+    tipo_unidad: str = Form(...),
+    checklist_json: str = Form(...),
+    observaciones_detalladas: str = Form(""),
+    unidad_inhabilitada: bool = Form(False),
+    fotos: list[UploadFile] = File(None),
+    db: Session = Depends(get_db)
+):
+    try:
+        v = db.query(models.Vehiculo).filter(models.Vehiculo.id_vehiculo == vehiculo_id).first()
+        if not v:
+            raise HTTPException(status_code=404, detail="Vehículo no encontrado.")
+
+        urls_subidas = []
+        if fotos:
+            for foto in fotos[:4]:
+                if foto.filename:
+                    url_cloud = subir_a_cloudinary(foto, "relevos_fotos")
+                    if url_cloud:
+                        urls_subidas.append(url_cloud)
+
+        cadena_urls = ",".join(urls_subidas)
+        fecha_actual = os.popen('date /t').read().strip() if os.name == 'nt' else ""
+
+        nuevo_relevo = models.InspeccionRelevo(
+            vehiculo_id=vehiculo_id,
+            conductor_saliente_id=conductor_saliente_id.strip(),
+            conductor_entrante_id=conductor_entrante_id.strip(),
+            kilometraje_horometro=kilometraje_horometro,
+            tipo_unidad=tipo_unidad.strip(),
+            checklist_json=checklist_json,
+            observaciones_detalladas=observaciones_detalladas.strip(),
+            fotos_urls=cadena_urls,
+            fecha_registro=fecha_actual or "2026-12-01"
+        )
+        db.add(nuevo_relevo)
+
+        if kilometraje_horometro > 0:
+            v.kilometraje_actual = kilometraje_horometro
+
+        if unidad_inhabilitada:
+            nueva_reparacion = models.Reparacion(
+                id_vehiculo=vehiculo_id,
+                tipo_mantenimiento="CORRECTIVO (Relevo)",
+                taller_servicio="Taller Interno / Alerta Relevo",
+                responsable_reparacion=conductor_entrante_id.strip(),
+                fecha_ingreso=fecha_actual or "2026-12-01",
+                descripcion_falla=f"[ALERTA RELEVO UNIDAD INHABILITADA]: {observaciones_detalladas.strip()}"
+            )
+            db.add(nueva_reparacion)
+
+        db.commit()
+        db.refresh(nuevo_relevo)
+        return {"mensaje": "Inspección de Relevo registrada exitosamente", "id_relevo": nuevo_relevo.id}
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Error en la transacción de la BD: {str(e)}")
+
+@app.get("/relevos/")
+def listar_relevos(db: Session = Depends(get_db)):
+    return db.query(models.InspeccionRelevo).order_by(models.InspeccionRelevo.id.desc()).all()
 
 # --- ENDPOINT ESPECIALIZADO PARA ROL CHOFER ---
 @app.post("/operaciones/chofer/")

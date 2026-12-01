@@ -178,3 +178,18 @@ class Repuesto(Base):
     precio_total = Column(Float, default=0.0)
     solicitante = Column(String(150), nullable=False)
     instalador = Column(String(150), nullable=False)
+    # Agregar al final de models.py
+
+class InspeccionRelevo(Base):
+    __tablename__ = "inspecciones_relevo"
+
+    id = Column(Integer, primary_key=True, index=True)
+    vehiculo_id = Column(Integer, ForeignKey("vehiculos.id_vehiculo"), nullable=False)
+    conductor_saliente_id = Column(String(150), nullable=False)
+    conductor_entrante_id = Column(String(150), nullable=False)
+    kilometraje_horometro = Column(Float, default=0.0)
+    tipo_unidad = Column(String(50), nullable=False)  # "Volquete" o "Combi/Coaster/Minibús"
+    checklist_json = Column(Text, nullable=False)     # Estructura JSON con el estado de los ítems
+    observaciones_detalladas = Column(Text, default="")
+    fotos_urls = Column(Text, default="")             # Cadena de URLs separadas por coma
+    fecha_registro = Column(String(20), nullable=False)
